@@ -6,8 +6,8 @@ namespace NewConsig.ApiAppServidor.Application.Services.Interfaces
 {
     public interface IConsignacaoService
     {
-        Result<List<Consignacao>> GetConsignacoesServidorAsync(long usuarioId, string dbName, CancellationToken ct = default);
-        Result<List<ConsignacaoProposta>> GetConsignacoesPropostaServidorAsync(long servidorId, string dbName, CancellationToken ct = default);
-        Task<Result> AceitePropostaAsync(AceitePropostaDto aceitePropostaDto);
+        Result<List<Consignacao>> GetConsignacoesServidorAsync(Guid usuarioId, string dbName, CancellationToken ct = default);
+        Result<List<ConsignacaoProposta>> GetConsignacoesPropostaServidorAsync(Guid servidorId, string dbName, CancellationToken ct = default);
+        Task<Result> AceitePropostaAsync(AceitePropostaDto aceitePropostaDto, CancellationToken ct = default);
     }
 }

@@ -24,7 +24,7 @@ namespace NewConsig.ApiAppServidor.Application.Services
             var idSessao = Guid.NewGuid().ToString();
             var claims = new List<Claim>
                 {
-                    new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
+                    new Claim(ClaimTypes.NameIdentifier, usuario.Uuid.ToString()),
                     new Claim("session_id", idSessao),
                 };
             JwtSecurityToken token = new JwtSecurityToken(

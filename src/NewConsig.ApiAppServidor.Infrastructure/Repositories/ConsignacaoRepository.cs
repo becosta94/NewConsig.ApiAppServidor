@@ -14,7 +14,7 @@ namespace NewConsig.ApiAppServidor.Infrastructure.Repositories
             _ctxFactory=ctxFactory;
         }
 
-        public async Task<List<Consignacao>> GetConsignacoesServidorAsync(long servidorId, string dbName, CancellationToken ct = default)
+        public async Task<List<Consignacao>> GetConsignacoesServidorAsync(Guid servidorId, string dbName, CancellationToken ct = default)
         {
             using var ctx = _ctxFactory.CreateDbContext(dbName);
             return await ctx.Consignacao.AsNoTracking()?
@@ -24,11 +24,11 @@ namespace NewConsig.ApiAppServidor.Infrastructure.Repositories
                                     .ThenInclude(x => x.Consignataria)
                                     .Include(x => x.Evento)
                                     .ThenInclude(x => x.Servico)
-                                    .Where(x => x.IdServidor == servidorId && x.DataFinalizacao == DateTime.MinValue)
+                                    .Where(x => x.Servidor.Uuid == servidorId && x.DataFinalizacao == DateTime.MinValue && !x.Deletado)
                                     .ToListAsync(ct);
         }
 
-        public async Task<List<ConsignacaoProposta>> GetConsignacoesPropostaServidorAsync(long servidorId, string dbName, CancellationToken ct = default)
+        public async Task<List<ConsignacaoProposta>> GetConsignacoesPropostaServidorAsync(Guid servidorId, string dbName, CancellationToken ct = default)
         {
             using var ctx = _ctxFactory.CreateDbContext(dbName);
             return await ctx.ConsignacaoProposta.AsNoTracking()?
@@ -37,8 +37,16 @@ namespace NewConsig.ApiAppServidor.Infrastructure.Repositories
                                     .ThenInclude(x => x.Consignataria)
                                     .Include(x => x.Evento)
                                     .ThenInclude(x => x.Servico)
-                                    .Where(x => x.IdServidor == servidorId && !x.AceiteServidor && !x.Indeferido && !x.Deferido && !x.Expirado)
+                                    .Where(x => x.Servidor.Uuid == servidorId && !x.AceiteServidor && !x.Indeferido && !x.Deferido && !x.Expirado && !x.Deletado)
                                     .ToListAsync(ct);
+        }
+        public async Task<ConsignacaoProposta> GetConsignacaoPropostaByIdAsync(long id, string dbName, CancellationToken ct = default)
+        {
+            using var ctx = _ctxFactory.CreateDbContext(dbName);
+            return await ctx.ConsignacaoProposta.AsNoTracking()?
+                                    .Include(x => x.Servidor)
+                                    .ThenInclude(x => x.Usuario)
+                                    .FirstOrDefaultAsync(x => x.Id == id);
         }
     }
 }

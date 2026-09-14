@@ -12,6 +12,12 @@ namespace NewConsig.ApiAppServidor.Infrastructure.Mapping
             entity.HasKey(e => e.Id);
             entity.Property(prop => prop.Id)
                     .ValueGeneratedOnAdd();
+            entity.Property(prop => prop.Uuid)
+                    .IsRequired(true)
+                    .ValueGeneratedOnAdd()
+                    .HasColumnName("Uuid")
+                    .HasDefaultValueSql("NEWID()")
+                    .HasColumnType("uniqueidentifier");
             entity.Property(prop => prop.Cpf)
                     .IsRequired()
                     .HasColumnName("Cpf")
@@ -27,10 +33,6 @@ namespace NewConsig.ApiAppServidor.Infrastructure.Mapping
             entity.Property(prop => prop.Senha)
                     .IsRequired()
                     .HasColumnName("Senha")
-                    .HasColumnType("VARCHAR(150)");
-            entity.Property(prop => prop.SenhaAnterior)
-                    .IsRequired(false)
-                    .HasColumnName("SenhaAnterior")
                     .HasColumnType("VARCHAR(150)");
             entity.Property(prop => prop.TokenAlteracaoSenha)
                     .IsRequired(false)

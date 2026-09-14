@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.OpenApi;
 using Microsoft.OpenApi.Models;
 using NewConsig.ApiAppServidor.Application.Services;
@@ -7,6 +8,8 @@ using NewConsig.ApiAppServidor.Infrastructure.Data;
 using NewConsig.ApiAppServidor.Infrastructure.Repositories;
 using NewConsig.ApiAppServidor.Service.Service;
 using Newtonsoft.Json;
+using System.Security.Claims;
+using System.Text;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -67,17 +70,44 @@ builder.Services.AddSwaggerGen(c =>
                     }
                 });
 });
+var key = Encoding.ASCII.GetBytes(builder.Configuration.GetSection("SecretJwt").Value);
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+ options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+ {
+     ValidateIssuer = false,
+     ValidateAudience = false,
+     ValidateLifetime = true,
+     ValidateIssuerSigningKey = true,
+     IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(key),
+     RoleClaimType = ClaimTypes.Role,
+     ClockSkew = TimeSpan.Zero
+ });
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("myAppCors", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+//if (app.Environment.IsDevelopment())
+//{
+app.UseSwagger();
+app.UseSwaggerUI();
+//}
 
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+app.UseCors("myAppCors");
 
 app.MapControllers();
 

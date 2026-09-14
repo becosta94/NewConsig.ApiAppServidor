@@ -12,6 +12,12 @@ namespace NewConsig.ApiAppServidor.Infrastructure.Mapping
             entity.HasKey(e => e.Id);
             entity.Property(prop => prop.Id)
                     .ValueGeneratedOnAdd();
+            entity.Property(prop => prop.Uuid)
+                    .IsRequired(true)
+                    .ValueGeneratedOnAdd()
+                    .HasColumnName("Uuid")
+                    .HasDefaultValueSql("NEWID()")
+                    .HasColumnType("uniqueidentifier");
             entity.Property(prop => prop.IdServidor)
                     .IsRequired()
                     .HasColumnName("IdServidor")

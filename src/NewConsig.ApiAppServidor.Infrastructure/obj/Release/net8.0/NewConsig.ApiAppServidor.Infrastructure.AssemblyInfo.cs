@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NewConsig.ApiAppServidor.Infrastructure")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+13699a35c5ec98fbe8336adb921959abb298ea9c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+383f1ded526bdcdd273a9a9da6de494e3520d9d5")]
 [assembly: System.Reflection.AssemblyProductAttribute("NewConsig.ApiAppServidor.Infrastructure")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NewConsig.ApiAppServidor.Infrastructure")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

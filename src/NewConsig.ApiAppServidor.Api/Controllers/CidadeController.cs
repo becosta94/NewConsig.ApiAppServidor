@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NewConsig.ApiAppServidor.Domain;
+using System.Text.RegularExpressions;
 
 namespace NewConsig.ApiAppServidor.Api.Controllers;
 
@@ -21,7 +23,9 @@ public class CidadeController : ControllerBase
     {
         var cidades = _configuration
             .GetSection("CidadesHabilitadas")
-            .Get<List<string>>() ?? new List<string>();
+            .Get<List<string>>()?
+            .Select(CidadeMapper.ToDisplay)
+            .ToList() ?? new();
 
         return Ok(cidades);
     }

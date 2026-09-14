@@ -1,4 +1,6 @@
-﻿namespace NewConsig.ApiAppServidor.Domain.Entities
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace NewConsig.ApiAppServidor.Domain.Entities
 {
     public class EntradaMargem : EntidadeBase
     {

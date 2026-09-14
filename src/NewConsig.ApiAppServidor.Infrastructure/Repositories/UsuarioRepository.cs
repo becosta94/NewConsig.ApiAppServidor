@@ -24,10 +24,17 @@ public class UsuarioRepository : IUsuarioRepository
                     .ThenInclude(x => x.VinculoEmpregaticio)
                     .Include(x => x.Servidores)
                     .ThenInclude(x => x.EntradasMargem)
-                    .FirstOrDefaultAsync(x => x.Cpf == cpf && x.Senha == senhaCifrada, ct);
+                    .FirstOrDefaultAsync(x => x.Cpf == cpf && x.Senha == senhaCifrada && !x.Deletado, ct);
     }
 
-    public async Task<Servidor?> GetDadosServidorAsync(long id, string dbName, CancellationToken ct = default)
+    public async Task<Usuario?> BuscarUsuario(string cpf, string dbName, CancellationToken ct = default)
+    {
+        using var ctx = _ctxFactory.CreateDbContext(dbName);
+        return await ctx.Usuario.AsNoTracking()?
+                    .FirstOrDefaultAsync(x => x.Cpf == cpf && !x.Deletado, ct);
+    }
+
+    public async Task<Servidor?> GetDadosServidorAsync(Guid id, string dbName, CancellationToken ct = default)
     {
         using var ctx = _ctxFactory.CreateDbContext(dbName);
         return await ctx.Servidor.AsNoTracking()?
@@ -41,13 +48,13 @@ public class UsuarioRepository : IUsuarioRepository
                                 .ThenInclude(x => x.ConsignacaoHistorico)
                                 .Include(x => x.EntradasMargem)
                                 .ThenInclude(x => x.Servico)
-                                .FirstOrDefaultAsync(x => x.Id == id, ct);
+                                .FirstOrDefaultAsync(x => x.Uuid == id && !x.Deletado, ct);
     }
 
     public async Task<Usuario?> GetUsuario(string cpf, string dbName, CancellationToken ct = default)
     {
         using var ctx = _ctxFactory.CreateDbContext(dbName);
-        return await ctx.Usuario.AsNoTracking()?.FirstOrDefaultAsync(x => x.Cpf == cpf, ct);
+        return await ctx.Usuario.AsNoTracking()?.FirstOrDefaultAsync(x => x.Cpf == cpf && !x.Deletado, ct);
     }
 
     public string Cifrar(string textoPuro)

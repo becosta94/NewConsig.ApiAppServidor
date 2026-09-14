@@ -12,6 +12,12 @@ namespace NewConsig.ApiAppServidor.Infrastructure.Mapping
             entity.HasKey(e => e.Id);
             entity.Property(prop => prop.Id)
                     .ValueGeneratedOnAdd();
+            entity.Property(prop => prop.Uuid)
+                    .IsRequired(true)
+                    .ValueGeneratedOnAdd()
+                    .HasColumnName("Uuid")
+                    .HasDefaultValueSql("NEWID()")
+                    .HasColumnType("uniqueidentifier");
             entity.Property(prop => prop.IdEvento)
                     .IsRequired()
                     .HasColumnName("IdEvento")
@@ -44,6 +50,11 @@ namespace NewConsig.ApiAppServidor.Infrastructure.Mapping
                     .IsRequired()
                     .HasColumnName("ValorMensal")
                     .HasColumnType("decimal(13,2)");
+            entity.Property(prop => prop.Cet)
+                    .IsRequired()
+                    .HasColumnName("Cet")
+                    .HasColumnType("decimal(13,2)")
+                    .HasDefaultValue(0);
             entity.Property(prop => prop.AceiteServidor)
                     .IsRequired()
                     .HasColumnName("AceiteServidor")
@@ -88,10 +99,6 @@ namespace NewConsig.ApiAppServidor.Infrastructure.Mapping
                    .WithMany()
                    .HasForeignKey(x => x.IdServidor)
                    .IsRequired();
-            entity.HasOne(prop => prop.Consignacao)
-                   .WithOne()
-                   .HasForeignKey<ConsignacaoProposta>(x => x.IdConsignacao)
-                   .IsRequired(false);
             entity.HasOne(prop => prop.UsuarioCadastrante)
                    .WithMany()
                    .HasForeignKey(x => x.IdUsuarioCadastrante)

@@ -12,6 +12,7 @@ public class UsuarioService : IUsuarioService
     private readonly ITokenServico _tokenServico;
     private readonly HttpClient _httpClient;
 
+
     public UsuarioService(IUsuarioRepository repo, ITokenServico tokenServico, HttpClient httpClient)
     {
         _repo = repo;
@@ -28,14 +29,16 @@ public class UsuarioService : IUsuarioService
             return Result.Success(_tokenServico.GerarToken(usuario));
     }
 
-    public Result<Servidor> GetDadosServidor(long id, string dbName, CancellationToken ct = default)
+    public Result<Servidor> GetDadosServidor(Guid id, string dbName, CancellationToken ct = default)
     {
         var servidor = _repo.GetDadosServidorAsync(id, dbName, ct).Result;
-        var entradas = servidor.EntradasMargem.GroupBy(x => x.Servico.Id);
+        servidor.DataAdmissao = servidor.DataAdmissao.Value.AddDays(1);
+        servidor.DataNascimento = servidor.DataNascimento.Value.AddDays(1);
+        var entradas = servidor.EntradasMargem.GroupBy(x => x.Servico.Uuid);
         List<EntradaMargem>? margens = new List<EntradaMargem>();
         foreach (var entradaMargem in entradas)
         {
-            EntradaMargem margemAgrupada = new EntradaMargem(entradaMargem.First().IdServidor, entradaMargem.First().Servico.Id, entradaMargem.Sum(x => x.Valor), 0);
+            EntradaMargem margemAgrupada = new EntradaMargem(entradaMargem.First().Id, entradaMargem.First().Servico.Id, entradaMargem.Sum(x => x.Valor), 0);
             margemAgrupada.Servico = entradaMargem.First().Servico;
             margens.Add(margemAgrupada);
         }
@@ -114,7 +117,7 @@ public class UsuarioService : IUsuarioService
                 return Result.NotFound("Usuário não encontrado.");
 
             var porta = Enum.Parse(typeof(ConvenioEnum), trocaSenha.CodigoCidade);
-            var url = $"http://localhost:{(int)porta}/Usuario/esqueciminhasenhaconfirmar?senha={trocaSenha.NovaSenha}&confirmarSenha={trocaSenha.NovaSenha}&token={usuario.TokenAlteracaoSenha}&idUsuario={usuario.Id}";
+            var url = $"http://localhost:{(int)porta}/Usuario/esqueciminhasenhaconfirmar?senha={trocaSenha.NovaSenha}&confirmarSenha={trocaSenha.NovaSenha}&token={usuario.TokenAlteracaoSenha}&idUsuario={usuario.Uuid.ToString()}";
             var response = await _httpClient.PutAsync(url, null);
 
             if (response.IsSuccessStatusCode)

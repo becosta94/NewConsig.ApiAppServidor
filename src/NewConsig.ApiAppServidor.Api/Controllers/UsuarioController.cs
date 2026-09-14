@@ -1,8 +1,10 @@
-using Microsoft.AspNetCore.Mvc;
-using NewConsig.ApiAppServidor.Application.Services;
-using NewConsig.ApiAppServidor.Application.DTOs;
-using NewConsig.ApiAppServidor.Api.Extensions;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using NewConsig.ApiAppServidor.Api.Extensions;
+using NewConsig.ApiAppServidor.Application.DTOs;
+using NewConsig.ApiAppServidor.Application.Services;
+using NewConsig.ApiAppServidor.Domain;
+using System.Xml.Linq;
 
 namespace NewConsig.ApiAppServidor.Api.Controllers;
 
@@ -17,12 +19,16 @@ public class UsuarioController : ControllerBase
     [HttpPost("login")]
     public IActionResult GetById([FromBody] AuthDto auth, CancellationToken ct)
     {
+        auth.DbName = CidadeMapper.ToDbName(auth.DbName);
+
         return _service.AuthAsync(auth, ct).ToActionResult();
     }
     [Authorize]
     [HttpGet("buscardadosservidor")]
-    public IActionResult GetDadosServidor(long id, string dbName, CancellationToken ct)
+    public IActionResult GetDadosServidor(Guid id, string dbName, CancellationToken ct)
     {
+        dbName = CidadeMapper.ToDbName(dbName);
+
         return _service.GetDadosServidor(id, dbName, ct).ToActionResult();
     }
 

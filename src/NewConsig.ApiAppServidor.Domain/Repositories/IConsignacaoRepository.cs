@@ -9,7 +9,8 @@ namespace NewConsig.ApiAppServidor.Domain.Repositories
 {
     public interface IConsignacaoRepository
     {
-        Task<List<Consignacao>> GetConsignacoesServidorAsync(long usuarioId, string dbName, CancellationToken ct = default);
-        Task<List<ConsignacaoProposta>> GetConsignacoesPropostaServidorAsync(long servidorId, string dbName, CancellationToken ct = default);
+        Task<List<Consignacao>> GetConsignacoesServidorAsync(Guid usuarioId, string dbName, CancellationToken ct = default);
+        Task<List<ConsignacaoProposta>> GetConsignacoesPropostaServidorAsync(Guid servidorId, string dbName, CancellationToken ct = default);
+        Task<ConsignacaoProposta> GetConsignacaoPropostaByIdAsync(long id, string dbName, CancellationToken ct = default);
     }
 }
