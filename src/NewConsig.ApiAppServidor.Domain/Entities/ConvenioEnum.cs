@@ -9,6 +9,7 @@
         Caapiranga = 8089,
         CamposNew = 8102,
         IPMCCapanema = 8093,
+        NewConsigHomolog = 8087,
         MonteMor = 8092,
         Santana = 9896,
         SaoRoque = 8100,
