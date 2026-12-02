@@ -17,6 +17,8 @@ public class AppDbContext : DbContext
     public DbSet<Servidor> Servidor => Set<Servidor>();
     public DbSet<Usuario> Usuario => Set<Usuario>();
     public DbSet<VinculoEmpregaticio> VinculoEmpregaticio => Set<VinculoEmpregaticio>();
+    public DbSet<ArquivoTabelaJurosConsignataria> ArquivoTabelaJurosConsignataria => Set<ArquivoTabelaJurosConsignataria>();
+    public DbSet<ProcessamentoArquivo> ProcessamentoArquivo => Set<ProcessamentoArquivo>();
 
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 

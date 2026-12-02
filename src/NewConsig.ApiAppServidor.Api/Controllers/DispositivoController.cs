@@ -9,7 +9,7 @@ using System.Security.Claims;
 namespace NewConsig.ApiAppServidor.Api.Controllers;
 
 [ApiController]
-//[Authorize]
+[Authorize]
 [Route("api/[controller]")]
 public class DispositivoController : ControllerBase
 {

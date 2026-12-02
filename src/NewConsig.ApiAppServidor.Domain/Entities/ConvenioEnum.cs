@@ -7,6 +7,7 @@
         AugustoCorrea = 8101,
         Capanema = 8088,
         Caapiranga = 8089,
+        CamposNew = 8102,
         IPMCCapanema = 8093,
         MonteMor = 8092,
         Santana = 9896,

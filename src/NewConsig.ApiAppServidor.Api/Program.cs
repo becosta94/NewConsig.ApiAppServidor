@@ -21,9 +21,13 @@ builder.Services.AddScoped<IAppDbContextFactory, DynamicDbContextFactory>();
 
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IConsignacaoRepository, ConsignacaoRepository>();
+builder.Services.AddScoped<IRankingRepository, RankingRepository>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<IConsignacaoService, ConsignacaoService>();
+builder.Services.AddScoped<IRakingService, RakingService>();
 builder.Services.AddScoped<ITokenServico, TokenServico>();
+builder.Services.AddScoped<IDispositivoPushRepository, DispositivoPushRepository>();
+builder.Services.AddScoped<IDispositivoPushService, DispositivoPushService>();
 
 builder.Services.AddHttpClient();
 

@@ -61,23 +61,40 @@ namespace NewConsig.ApiAppServidor.Application.Services
                 if (string.IsNullOrEmpty(aceitePropostaDto.Senha))
                     return Result.Error("Senha não informada.");
 
-                if (aceitePropostaDto.PropostaId == string.Empty)
+                if (string.IsNullOrWhiteSpace(aceitePropostaDto.PropostaId) || !long.TryParse(aceitePropostaDto.PropostaId, out var propostaId))
                     return Result.Error("Proposta não informada.");
-                var porta = Enum.Parse(typeof(ConvenioEnum), aceitePropostaDto.DbName);
-                var consignacaoProposta = _repo.GetConsignacaoPropostaByIdAsync(long.Parse(aceitePropostaDto.PropostaId), aceitePropostaDto.DbName).Result;
-                var usuario = _repoUsuario.BuscarUsuario(consignacaoProposta.Servidor.Cpf, aceitePropostaDto.DbName, ct).Result;
-                var url = $"http://localhost:{(int)porta}/ConsignacaoProposta/aceiteservidor?uuidConsignacaoProposta={consignacaoProposta.Uuid}&senhaServidor={aceitePropostaDto.Senha}&idUsuarioCadastrante={usuario.Id}";
+
+                if (!Enum.TryParse<ConvenioEnum>(aceitePropostaDto.DbName, out var porta))
+                    return Result.Error($"Convênio '{aceitePropostaDto.DbName}' não configurado para aceite pelo app.");
+
+                var consignacaoProposta = await _repo.GetConsignacaoPropostaByIdAsync(propostaId, aceitePropostaDto.DbName, ct);
+                if (consignacaoProposta?.Servidor == null)
+                    return Result.Error("Proposta não encontrada.");
+
+                var usuario = await _repoUsuario.BuscarUsuario(consignacaoProposta.Servidor.Cpf, aceitePropostaDto.DbName, ct);
+                if (usuario == null)
+                    return Result.Error("Usuário do servidor não encontrado.");
+
+                var url = $"http://localhost:{(int)porta}/ConsignacaoProposta/aceiteservidor" +
+                          $"?uuidConsignacaoProposta={consignacaoProposta.Uuid}" +
+                          $"&senhaServidor={Uri.EscapeDataString(aceitePropostaDto.Senha)}" +
+                          $"&idUsuarioCadastrante={usuario.Id}";
                 var jwt = _tokenServico.GerarToken(usuario).Token;
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", jwt);
-                var response = await _httpClient.PutAsync(url, null);
+
+                using var request = new HttpRequestMessage(HttpMethod.Put, url);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jwt);
+                using var response = await _httpClient.SendAsync(request, ct);
 
                 if (response.IsSuccessStatusCode)
                     return Result.Success();
-                else
-                    return Result.Error($"Erro: {response.StatusCode}");
+
+                // Repassa a mensagem do backend (ex.: "Senha servidor incorreta.") em vez de só o status.
+                var corpo = (await response.Content.ReadAsStringAsync(ct))?.Trim().Trim('"');
+                return Result.Error(string.IsNullOrWhiteSpace(corpo) ? $"Erro: {response.StatusCode}" : corpo);
             }
             catch (Exception ex)
             {
+                Console.Error.WriteLine($"[AceitePropostaAsync] {ex}");
                 return Result.Error("Erro, favor contatar a administração.");
             }
         }

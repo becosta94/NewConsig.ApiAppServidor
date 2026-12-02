@@ -44,7 +44,7 @@ public class DispositivoPushRepository : IDispositivoPushRepository
     {
         using var ctx = _ctxFactory.CreateDbContext(dbName);
         var usuario = await ctx.Usuario.AsNoTracking()
-                                .FirstOrDefaultAsync(x => x.Uuid == uuidUsuario && !x.Deletado, ct);
+                                .FirstOrDefaultAsync(x => x.Uuid == uuidUsuario && !x.Deletado, ct); 
         if (usuario == null)
             return;
         var dispositivo = await ctx.Set<DispositivoPush>()
